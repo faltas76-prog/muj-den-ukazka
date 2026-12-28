@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Můj den, ukázka</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#1d1b28;--pole:#2a2839;--pole2:#353248;--ink:#f4f3fa;--tlum:#aeabc4;--cara:#413e56;--cyan:#19d3da;--modra:#2f7bff;--min:#9b85f0;--koral:#ff7088;--zima:#4fc3f7;--duha:linear-gradient(90deg,var(--modra),var(--cyan))}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 14px/1.45 Poppins,"Segoe UI",sans-serif;overflow-x:clip}
+p,h1,h2{margin:0}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.tl{color:var(--tlum)}
+.obal{max-width:1360px;margin:auto;padding:0 22px}
+
+.lista{display:flex;align-items:center;gap:18px;padding:12px 0 8px}
+.lista>b{font-weight:400;font-size:17px;text-transform:uppercase;margin-right:auto}
+.hledat{position:relative;width:min(290px,42vw)}
+.hledat input{width:100%;height:30px;border:0;border-radius:15px;background:#fff;color:#1d1b28;padding:0 14px 0 34px}
+.hledat input::placeholder{color:#64617a}
+.hledat>svg{position:absolute;left:11px;top:7px;width:16px;stroke:#0a8f98}
+#nalezeno{position:absolute;right:0;top:36px;width:min(400px,88vw);background:var(--pole2);border-radius:6px;box-shadow:0 14px 34px #0009;z-index:5;max-height:360px;overflow:auto}
+#nalezeno button,#nalezeno p{display:block;width:100%;text-align:left;padding:9px 14px}
+#nalezeno button:hover,#nalezeno button:focus-visible{background:var(--cara)}
+#nalezeno small{display:block;color:var(--tlum);font-size:12.5px}
+svg.i{fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.lista button.ik{position:relative;width:30px;height:30px}
+.ik svg{width:24px;stroke:var(--ink)}
+.ik:hover svg{stroke:var(--cyan)}
+.ik i{position:absolute;right:-5px;bottom:-1px;min-width:17px;height:17px;border-radius:9px;background:var(--cyan);color:#10202a;font:600 11px/17px Poppins,sans-serif;text-align:center}
+.ik i:empty{display:none}
+.kde{display:flex;justify-content:space-between;align-items:baseline;gap:20px;padding:4px 0 12px}
+h1{font-size:19px;font-weight:600;display:inline}
+.kde p{font-size:15px}
+#cas{font-size:26px;font-weight:300;line-height:1;font-variant-numeric:tabular-nums}
+
+main{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px;grid-auto-flow:dense}
+section{background:var(--pole);border-radius:3px;padding:14px 16px;grid-column:span 3;display:flex;flex-direction:column}
+.velky{grid-column:1/6;grid-row:1/3}
+.siroky{grid-column:6/13}
+.hl{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.hl>svg{width:28px;height:28px;stroke:var(--cyan);flex:none}
+.hl .cislo{font-size:36px;line-height:1;color:var(--cyan);font-weight:400;white-space:nowrap}
+.hl h2{font-size:17px;font-weight:400;line-height:1.2}
+.hl h2+p{font-size:12.5px;line-height:1.3;color:var(--tlum)}
+.volby{margin-left:auto;display:flex;gap:8px;flex:none}
+.volby button{border:1.5px solid var(--cyan);padding:5px 12px;font-size:13px}
+.volby [aria-pressed=true]{background:var(--cyan);color:#10202a;font-weight:500}
+.plocha{position:relative;flex:1}
+.plocha>svg{display:block;position:absolute;inset:0;overflow:visible}
+.velky .plocha{min-height:290px}.siroky .plocha{min-height:112px}.karta .plocha{min-height:180px}
+svg text{fill:var(--tlum);font:400 12px Poppins,"Segoe UI",sans-serif}
+svg text.h{fill:var(--ink);font-weight:500;paint-order:stroke;stroke:var(--pole);stroke-width:3px;stroke-linejoin:round}
+.mr{stroke:var(--cara);stroke-width:1}
+.leg{display:flex;gap:16px;font-size:12.5px;color:var(--tlum);margin-bottom:4px;min-height:18px}
+.leg i{display:inline-block;width:16px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
+[data-tip]{outline-offset:-2px}
+.zas{fill:transparent}.zas:hover{fill:#ffffff0d}
+#tip{position:fixed;z-index:9;pointer-events:none;background:#12101b;border:1px solid var(--cara);border-radius:5px;padding:6px 10px;font-size:13px;max-width:280px;white-space:pre-line}
+.vice{align-self:flex-end;color:var(--cyan);font-size:13px;margin-top:8px}
+.vice:hover{text-decoration:underline}
+
+#terminy{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 26px;align-content:space-evenly;flex:1}
+.ter p{display:flex;justify-content:space-between;gap:10px;font-size:13px;margin-bottom:5px}
+.ter p span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ter p span:last-child{flex:none;color:var(--tlum)}
+.ter .brzy,.brzy{color:var(--koral)!important;font-weight:500}
+.dr{height:6px;border-radius:3px;background:#1d1b28;overflow:hidden}
+.dr i{display:block;height:100%;border-radius:3px;background:var(--duha)}
+#kruh{flex:1;display:grid;place-items:center;position:relative;min-height:180px}
+#kruh svg{width:172px;height:172px}
+#kruh div{position:absolute;text-align:center;width:124px;overflow-wrap:anywhere;line-height:1.3}
+#kruh strong{display:block;font-size:26px;font-weight:400;color:var(--cyan)}
+#kruh small{color:var(--tlum);font-size:13px}
+ul{list-style:none;margin:0;padding:0}
+#lide{flex:1;min-height:180px}
+li{padding:7px 0;border-top:1px solid var(--cara);display:flex;justify-content:space-between;gap:12px}
+li:first-child{border:0}
+li span:last-child{flex:none;color:var(--tlum)}
+[hidden]{display:none!important}
+
+.s4{grid-column:span 4}.s5{grid-column:span 5}#p-kalendar,.s5{grid-row:4/6}.s12{grid-column:10/13}#vedet{grid-template-columns:minmax(0,1fr)!important}
+.mrizka{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.mrizka>span{text-align:center;font-size:13px;color:var(--tlum)}
+.mrizka button{height:50px;border-radius:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;line-height:1.1}
+.mrizka button:hover{background:var(--pole2)}
+.mrizka .minulo{color:var(--tlum)}
+.mrizka .svatek{color:var(--koral)}
+.mrizka .dnes{background:var(--cyan);color:#10202a;font-weight:600}
+.mrizka [aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--cyan)}
+.mrizka .dnes[aria-pressed=true]{box-shadow:inset 0 0 0 2px #fff}
+.tecky{display:flex;gap:3px;height:5px}
+.tecky i{width:5px;height:5px;border-radius:50%;background:var(--cyan)}
+.dnes .tecky i{background:currentColor}
+.den{padding:8px 0;border-top:1px solid var(--cara);display:grid;grid-template-columns:76px minmax(0,1fr);gap:12px}
+.den:first-child{border:0}
+.den>div:first-child{font-weight:500}
+.den small{display:block;font-size:12.5px;font-weight:400;color:var(--tlum)}
+.ud{display:grid;grid-template-columns:92px minmax(0,1fr);gap:10px;padding-bottom:3px;overflow-wrap:anywhere}
+.ud time{color:var(--cyan);font-variant-numeric:tabular-nums}
+#vedet{margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px 26px}
+dt{color:var(--tlum);font-size:13px}
+dd{margin:1px 0 0;font-size:18px;line-height:1.3}
+dd small{display:block;font-size:13px;color:var(--tlum);margin-top:2px}
+footer{padding:14px 0 24px;font-size:12.5px;color:var(--tlum)}
+footer .chyba{color:var(--koral)}
+@media(max-width:1020px){.velky,.siroky,.s5,.s12{grid-column:1/-1;grid-row:auto}#p-kalendar{grid-row:auto}#vedet{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))!important}section.karta,.s4{grid-column:span 6}.velky .plocha{min-height:300px}}
+@media(max-width:600px){.obal{padding:0 12px}section.karta,.s4{grid-column:1/-1}#terminy{grid-template-columns:minmax(0,1fr)}.lista{gap:12px;flex-wrap:wrap}.hledat{order:5;width:100%}.hl{flex-wrap:wrap}}
+</style>
+</head>
+<body>
+<div class="obal">
+<header>
+  <div class="lista">
+    <b>Můj den, ukázka</b>
+    <div class="hledat"><svg class="i" viewBox="0 0 24 24" style="stroke-width:2.4"><circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6"/></svg>
+      <input id="hledej" type="search" placeholder="Hledat" aria-label="Hledat v kalendáři, úkolech a narozeninách" autocomplete="off"><div id="nalezeno" hidden></div></div>
+    <button class="ik" id="zvonek"><svg class="i" viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 0 1 12 0v6l2 2H4zM10 21.5h4"/></svg><i></i></button>
+    <button class="ik" id="srdce"><svg class="i" viewBox="0 0 24 24"><path d="M12 20S3.5 15 3.5 9A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8.500 2c0 6-8.500 11-8.500 11z"/></svg><i></i></button>
+    <button class="ik" id="domu" aria-label="Zpět na dnešek" title="Zpět na dnešek"><svg class="i" viewBox="0 0 24 24"><path d="M3 11.500L12 4l9 7.500M5.500 10v10h4.500v-6h4v6h4.500V10"/></svg></button>
+  </div>
+  <div class="kde"><div><h1 id="den"></h1> <span id="datum"></span><p class="tl" id="dalsi"></p></div><div id="cas"></div></div>
+</header>
+<main>
+  <section class="velky">
+    <div class="hl"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg><span class="cislo" id="t-cislo">–</span><div><h2 id="t-nazev">Počasí</h2><p id="t-pod">Načítám předpověď</p></div>
+      <div class="volby" id="volby"><button data-r="7" aria-pressed="true">7 dní</button><button data-r="24" aria-pressed="false">24 h</button></div></div>
+    <div class="leg" id="t-leg"></div>
+    <div class="plocha" id="g-teplota"></div>
+  </section>
+  <section class="siroky">
+    <div class="hl"><svg class="i" viewBox="0 0 24 24"><path d="M12 3l2.700 5.800 6.300.8-4.600 4.300 1.200 6.200-5.600-3.100-5.600 3.100 1.200-6.200L3 9.600l6.300-.8z"/></svg><span class="cislo" id="v-cislo"></span><div><h2>Vytížení</h2><p id="v-pod"></p></div></div>
+    <div class="plocha" id="g-vytizeni"></div>
+  </section>
+  <section class="siroky" id="p-terminy">
+    <div class="hl"><svg class="i" viewBox="0 0 24 24"><path d="M3 5h18v3H3zM3 11h13v3H3zM8 17h13v3H8z"/></svg><span class="cislo" id="h-cislo"></span><div><h2>Hlídač termínů</h2><p id="h-pod">Pruh se plní posledních 30 dní před termínem</p></div></div>
+    <div id="terminy"></div>
+  </section>
+  <section class="karta" id="p-narozeniny">
+    <div class="hl"><svg class="i" viewBox="0 0 24 24"><path d="M4 20v-7h16v7zM4 16c2.700 2 5.300-2 8 0s5.300-2 8 0M12 13V8M12 5.500V4"/></svg><span class="cislo" id="n-cislo"></span><div><h2>Narozeniny</h2><p id="n-pod"></p></div></div>
+    <div id="kruh"></div><ul id="lide" hidden></ul>
+    <button class="vice" id="n-vice">Všechny ▸</button>
+  </section>
+  <section class="karta">
+    <div class="hl"><svg class="i" viewBox="0 0 24 24"><path d="M12 3s6.500 7 6.500 11.500a6.500 6.500 0 0 1-13 0C5.500 10 12 3 12 3z"/></svg><span class="cislo" id="s-cislo">–</span><div><h2>Srážky</h2><p>nejvyšší šance do 24 h</p></div></div>
+    <div class="plocha" id="g-srazky"></div>
+  </section>
+  <section class="karta">
+    <div class="hl"><svg class="i" viewBox="0 0 24 24"><path d="M21 3L3 10.500l6.500 2.500L21 3l-4.500 17-4-5.500M9.500 13v6.500l3-5"/></svg><span class="cislo" id="u-cislo"></span><div><h2>Události</h2><p>příští 3 týdny podle hodiny</p></div></div>
+    <div class="plocha" id="g-udalosti"></div>
+    <button class="vice" id="u-vice">Seznam ▸</button>
+  </section>
+  <section class="karta">
+    <div class="hl"><svg class="i" viewBox="0 0 24 24"><path d="M3 18h18M6 18a6 6 0 0 1 12 0M12 5v3M4.500 9.500l2 2M19.500 9.500l-2 2M8 21.500h8"/></svg><span class="cislo" id="d-cislo"></span><div><h2>Denní světlo</h2><p id="d-pod"></p></div></div>
+    <div class="plocha" id="g-svetlo"></div>
+  </section>
+  <section class="s4" id="p-kalendar"><div class="hl"><h2>Kalendář</h2></div><div class="mrizka" id="mrizka"></div></section>
+  <section class="s5"><div class="hl"><h2>Co tě čeká</h2></div><div id="udalosti"></div></section>
+  <section class="karta" id="p-ukoly"><div class="hl"><h2>Úkoly bez termínu</h2></div><ul id="ukoly"></ul></section>
+  <section class="s12" aria-label="Dobré vědět"><dl id="vedet"></dl></section>
+</main>
+<footer id="pata"></footer>
+</div>
+<div id="tip" hidden></div>
+
+<script>// Jmeniny z aplikace Noční hodiny. Vykřičník = státní svátek bez jména.
+const SVATKY = [
+["!Nový rok","Karina","Radmila","Diana","Dalimil","!Tři králové","Vilma","Čestmír","Vladan","Břetislav","Bohdana","Pravoslav","Edita","Radovan","Alice","Ctirad","Drahoslav","Vladislav","Doubravka","Ilona","Běla","Slavomír","Zdeněk","Milena","Miloš","Zora","Ingrid","Otýlie","Zdislava","Robin","Marika"],
+["Hynek","Nela","Blažej","Jarmila","Dobromila","Vanda","Veronika","Milada","Apolena","Mojmír","Božena","Slavěna","Věnceslav","Valentýn","Jiřina","Ljuba","Miloslava","Gizela","Patrik","Oldřich","Lenka","Petr","Svatopluk","Matěj","Liliana","Dorota","Alexandr","Lumír","Horymír"],
+["Bedřich","Anežka","Kamil","Stela","Kazimír","Miroslav","Tomáš","Gabriela","Františka","Viktorie","Anděla","Řehoř","Růžena","Rút a Matylda","Ida","Elena a Herbert","Vlastimil","Eduard","Josef","Světlana","Radek","Leona","Ivona","Gabriel","Marián","Emanuel","Dita","Soňa","Taťána","Arnošt","Kvido"],
+["Hugo","Erika","Richard","Ivana","Miroslava","Vendula","Heřman a Hermína","Ema","Dušan","Darja","Izabela","Julius","Aleš","Vincenc","Anastázie","Irena","Rudolf","Valérie","Rostislav","Marcela","Alexandra","Evženie","Vojtěch","Jiří","Marek","Oto","Jaroslav","Vlastislav","Robert","Blahoslav"],
+["!Svátek práce","Zikmund","Alexej","Květoslav","Klaudie","Radoslav","Stanislav","!Den vítězství","Ctibor","Blažena","Svatava","Pankrác","Servác","Bonifác","Žofie","Přemysl","Aneta","Nataša","Ivo","Zbyšek","Monika","Emil","Vladimír","Jana","Viola","Filip","Valdemar","Vilém","Maxmilián","Ferdinand","Kamila"],
+["Laura","Jarmil","Tamara","Dalibor","Dobroslav","Norbert","Iveta a Slavoj","Medard","Stanislava","Gita","Bruno","Antonie","Antonín","Roland","Vít","Zbyněk","Adolf","Milan","Leoš","Květa","Alois","Pavla","Zdeňka","Jan","Ivan","Adriana","Ladislav","Lubomír","Petr a Pavel","Šárka"],
+["Jaroslava","Patricie","Radomír","Prokop","!Cyril a Metoděj","!Mistr Jan Hus","Bohuslava","Nora","Drahoslava","Libuše a Amálie","Olga","Bořek","Markéta","Karolína","Jindřich","Luboš","Martina","Drahomíra","Čeněk","Ilja","Vítězslav","Magdaléna","Libor","Kristýna","Jakub","Anna","Věroslav","Viktor","Marta","Bořivoj","Ignác"],
+["Oskar","Gustav","Miluše","Dominik","Kristián","Oldřiška","Lada","Soběslav","Roman","Vavřinec","Zuzana","Klára","Alena","Alan","Hana","Jáchym","Petra","Helena","Ludvík","Bernard","Johana","Bohuslav","Sandra","Bartoloměj","Radim","Luděk","Otakar","Augustýn","Evelína","Vladěna","Pavlína"],
+["Linda a Samuel","Adéla","Bronislav","Jindřiška","Boris","Boleslav","Regína","Mariana","Daniela","Irma","Denisa","Marie","Lubor","Radka","Jolana","Ludmila","Naděžda","Kryštof","Zita","Oleg","Matouš","Darina","Berta","Jaromír","Zlata","Andrea","Jonáš","Václav","Michal","Jeroným"],
+["Igor","Olivie a Oliver","Bohumil","František","Eliška","Hanuš","Justýna","Věra","Štefan a Sára","Marina","Andrej","Marcel","Renáta","Agáta","Tereza","Havel","Hedvika","Lukáš","Michaela","Vendelín","Brigita","Sabina","Teodor","Nina","Beáta","Erik","Šarlota a Zoe","!Den vzniku Československa","Silvie","Tadeáš","Štěpánka"],
+["Felix","!Památka zesnulých","Hubert","Karel","Miriam","Liběna","Saskie","Bohumír","Bohdan","Evžen","Martin","Benedikt","Tibor","Sáva","Leopold","Otmar","Mahulena","Romana","Alžběta","Nikola","Albert","Cecílie","Klement","Emílie","Kateřina","Artur","Xenie","René","Zina","Ondřej"],
+["Iva","Blanka","Svatoslav","Barbora","Jitka","Mikuláš","Ambrož a Benjamín","Květoslava","Vratislav","Julie","Dana","Simona","Lucie","Lýdie","Radana a Radan","Albína","Daniel","Miloslav","Ester","Dagmar","Natálie","Šimon","Vlasta","Adam a Eva","!Boží hod vánoční","Štěpán","Žaneta","Bohumila","Judita","David","Silvestr"],
+];
+</script>
+<script>// Smyšlená data pro ukázku. Data se počítají od dneška, takže ukázka nezastará.
+window.DATA = (() => {
+  const dnes = new Date(), po = (dnes.getDay() + 6) % 7;
+  const den = (n, h = 0, m = 0) => new Date(dnes.getFullYear(), dnes.getMonth(), dnes.getDate() + n, h, m);
+  const klic = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  const cas = (s) => s.split(":").map(Number);
+  // [den v týdnu od pondělí, od, do, název]
+  const tyden = [
+    [0, "8:00", "9:30", "Příprava kurzu fotografie"], [0, "10:00", "11:00", "Porada týmu"],
+    [1, "9:00", "12:00", "Práce na webu pro kavárnu"], [1, "13:00", "15:30", "Natáčení videa"], [1, "17:00", "18:30", "Trénink mladších žáků"],
+    [2, "8:30", "10:00", "Schůzka s klientem"], [2, "18:00", "19:00", "Jóga"],
+    [3, "9:00", "11:30", "Psaní článku"], [3, "17:00", "18:30", "Trénink mladších žáků"],
+    [4, "10:00", "11:30", "Uzávěrka faktur"], [5, "10:00", "12:00", "Zápas mladších žáků"],
+  ];
+  const udalosti = [0, 1, 2, 3, 4].flatMap((t) => tyden.filter((_, i) => t < 2 || (i + t) % 3).map(([d, a, b, nazev]) => (
+    { od: den(t * 7 + d - po, ...cas(a)).toISOString(), do: den(t * 7 + d - po, ...cas(b)).toISOString(), nazev, kalendar: "Ukázka" })))
+    .sort((a, b) => a.od.localeCompare(b.od));
+  const oslava = (n, jmeno, vek) => { const d = den(n); return { den: d.getDate(), mesic: d.getMonth() + 1, jmeno, rok: d.getFullYear() - vek }; };
+  return {
+    misto: { nazev: "Praha", lat: 50.08, lon: 14.43 },
+    udalosti,
+    vytizeni: { od: 8, do: 16, limitHodin: 4 },
+    terminy: [{ termin: klic(den(5)), nazev: "Technická kontrola auta" }, { termin: klic(den(12)), nazev: "Vyprší pojištění domácnosti" }, { termin: klic(den(26)), nazev: "Konec platnosti průkazu" }],
+    ukoly: [
+      { nazev: "Odeslat nabídku kavárně", termin: klic(den(2)), priorita: "A" }, { nazev: "Objednat dresy", termin: klic(den(9)), priorita: "B" },
+      { nazev: "Koupit nový stativ", termin: "", priorita: "B" }, { nazev: "Protřídit staré fotky", termin: "", priorita: "C" }, { nazev: "Vybrat knihu na dovolenou", termin: "", priorita: "C" },
+    ],
+    narozeniny: [oslava(18, "Klára", 34), oslava(61, "Dědeček Josef", 72), oslava(120, "Matěj", 9), oslava(203, "Teta Alena", 58)],
+    chyby: [],
+  };
+})();
+</script>
+<script>
+{
+const D = window.DATA ?? { udalosti: [], ukoly: [], narozeniny: [], chyby: ["Chybí data. Spusť dashboard zástupcem na ploše."] };
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const DNY = ["Neděle", "Pondělí", "Úterý", "Středa", "Čtvrtek", "Pátek", "Sobota"];
+const ZKR = ["Ne", "Po", "Út", "St", "Čt", "Pá", "So"];
+const MES = ["ledna", "února", "března", "dubna", "května", "června", "července", "srpna", "září", "října", "listopadu", "prosince"];
+
+const pulnoc = (d = new Date()) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+const plus = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+const klic = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+// Datum bez času je místní půlnoc, ne UTC.
+const datum = (s) => (/^\d{4}-\d\d-\d\d$/.test(s) ? new Date(s + "T00:00") : new Date(s));
+const rozdil = (d) => Math.round((pulnoc(d) - pulnoc()) / 864e5);
+const hm = (d) => `${d.getHours()}:${String(d.getMinutes()).padStart(2, "0")}`;
+const kratce = (d) => `${d.getDate()}. ${d.getMonth() + 1}.`;
+const dnu = (n) => `${n} ${n === 1 ? "den" : n < 5 ? "dny" : "dnů"}`;
+const zaKolik = (n) => (n === 0 ? "dnes" : n === 1 ? "zítra" : `za ${dnu(n)}`);
+
+function velikonoce(r) {
+  const a = r % 19, b = Math.floor(r / 100), c = r % 100, d = (19 * a + b - Math.floor(b / 4) - Math.floor((b - Math.floor((b + 8) / 25) + 1) / 3) + 15) % 30;
+  const e = (32 + 2 * (b % 4) + 2 * Math.floor(c / 4) - d - (c % 4)) % 7, f = d + e - 7 * Math.floor((a + 11 * d + 22 * e) / 451) + 114;
+  return new Date(r, Math.floor(f / 31) - 1, (f % 31) + 1);
+}
+function statniSvatek(d) {
+  const pevne = { "1-1": "Nový rok", "5-1": "Svátek práce", "5-8": "Den vítězství", "7-5": "Cyril a Metoděj", "7-6": "Mistr Jan Hus", "9-28": "Den české státnosti", "10-28": "Vznik Československa", "11-17": "Den boje za svobodu", "12-24": "Štědrý den", "12-25": "1. svátek vánoční", "12-26": "2. svátek vánoční" };
+  const v = velikonoce(d.getFullYear());
+  if (klic(d) === klic(plus(v, -2))) return "Velký pátek";
+  if (klic(d) === klic(plus(v, 1))) return "Velikonoční pondělí";
+  return pevne[`${d.getMonth() + 1}-${d.getDate()}`];
+}
+const jmeniny = (d) => { const j = SVATKY[d.getMonth()][d.getDate() - 1] ?? ""; return j.startsWith("!") ? "" : j; };
+
+const udalosti = D.udalosti.map((u) => ({ ...u, od: datum(u.od), do: datum(u.do) }));
+const veDni = (d) => udalosti.filter((u) => u.od < plus(d, 1) && (u.do > d || +u.od === +d));
+
+let vybrany = null, pocasi = null, vzduch = null, vykreslenyDen = "";
+
+function kalendar() {
+  const dnes = pulnoc(), start = plus(dnes, -((dnes.getDay() + 6) % 7));
+  $("mrizka").innerHTML = [1, 2, 3, 4, 5, 6, 0].map((i) => `<span>${ZKR[i]}</span>`).join("") +
+    Array.from({ length: 35 }, (_, i) => {
+      const d = plus(start, i), n = veDni(d).length, sv = statniSvatek(d), k = klic(d);
+      const tr = d < dnes ? "minulo" : +d === +dnes ? "dnes" : sv ? "svatek" : "";
+      const popis = `${kratce(d)} ${sv ?? ""} událostí: ${n}`;
+      return `<button data-den="${k}" class="${tr}" aria-pressed="${k === vybrany}" aria-label="${popis}" title="${popis}">${d.getDate()}<span class="tecky">${"<i></i>".repeat(Math.min(n, 3))}</span></button>`;
+    }).join("");
+
+  const dny = [];
+  if (vybrany) dny.push(datum(vybrany));
+  else for (let i = 0; i < 60 && dny.length < 5; i++) { const d = plus(dnes, i); if (veDni(d).length) dny.push(d); }
+  $("udalosti").innerHTML = dny.map((d) => {
+    const n = rozdil(d), seznam = veDni(d).map((u) => {
+      const cas = u.celodenni ? "celý den" : u.od < d ? "pokračuje" : u.do > plus(d, 1) ? `od ${hm(u.od)}` : `${hm(u.od)}–${hm(u.do)}`;
+      return `<div class="ud"><time>${cas}</time><span>${esc(u.nazev)}</span></div>`;
+    }).join("");
+    return `<div class="den"><div>${ZKR[d.getDay()]} ${kratce(d)}<small>${n < 0 ? "minulo" : zaKolik(n)}</small></div><div>${seznam || '<span class="tl">Nic naplánovaného</span>'}</div></div>`;
+  }).join("") || '<p class="tl">V příštích dvou měsících nic naplánovaného.</p>';
+}
+
+const maTermin = (u) => /^\d{4}-\d\d-\d\d$/.test(u.termin ?? "");
+const dalsi = (n) => (n > 0 ? `<li><span class="tl">a další: ${n}</span></li>` : "");
+
+function ukoly() {
+  const s = D.ukoly.filter((u) => !maTermin(u)).sort((a, b) => (a.priorita || "Z").localeCompare(b.priorita || "Z"));
+  $("ukoly").innerHTML = s.slice(0, 5).map((u) => `<li><span>${esc(u.nazev)}</span><span>${esc(u.priorita)}</span></li>`).join("") + dalsi(s.length - 5) || '<li><span class="tl">Žádný úkol bez termínu</span></li>';
+}
+
+// Hodiny obsazené v pracovní době; překrývající se události se počítají jednou.
+function obsazeno(d, v) {
+  const a = new Date(d).setHours(v.od), b = new Date(d).setHours(v.do);
+  let konec = a, ms = 0;
+  for (const u of veDni(d).filter((x) => !x.celodenni).sort((x, y) => x.od - y.od)) {
+    const z = Math.max(+u.od, konec), k = Math.min(+u.do, b);
+    if (k > z) { ms += k - z; konec = k; }
+  }
+  return ms / 36e5;
+}
+/* Počasí: kódy WMO */
+const POPIS = { 0: "jasno", 1: "skoro jasno", 2: "polojasno", 3: "zataženo", 45: "mlha", 48: "mrznoucí mlha", 51: "slabé mrholení", 53: "mrholení", 55: "silné mrholení", 56: "mrznoucí mrholení", 57: "mrznoucí mrholení", 61: "slabý déšť", 63: "déšť", 65: "silný déšť", 66: "mrznoucí déšť", 67: "mrznoucí déšť", 71: "slabé sněžení", 73: "sněžení", 75: "husté sněžení", 77: "sněhová zrna", 80: "přeháňky", 81: "přeháňky", 82: "silné přeháňky", 85: "sněhové přeháňky", 86: "sněhové přeháňky", 95: "bouřka", 96: "bouřka s kroupami", 99: "bouřka s kroupami" };
+const snezi = (k) => (k >= 71 && k <= 77) || k === 85 || k === 86;
+const prsi = (k) => k >= 51 && !snezi(k);
+function ikona(k) {
+  const slunce = `<circle cx="${k < 2 ? 16 : 11}" cy="${k < 2 ? 16 : 11}" r="${k < 2 ? 8 : 6}" fill="#f5b52e"/>`;
+  const mrak = `<path d="M9 23a5 5 0 0 1 0-10 7 7 0 0 1 13-1 5.5 5.5 0 0 1 1 11z" fill="light-dark(#9db3bf,#b9cad4)"/>`;
+  if (k < 2) return `<svg viewBox="0 0 32 32">${slunce}</svg>`;
+  const dole = snezi(k) ? '<g fill="var(--zima)"><circle cx="11" cy="27" r="1.7"/><circle cx="16" cy="29" r="1.7"/><circle cx="21" cy="27" r="1.7"/></g>'
+    : k >= 95 ? '<path d="M17 20l-5 6h4l-2 5 6-7h-4z" fill="#f5b52e"/>'
+    : prsi(k) ? '<path d="M11 25l-1.5 4M16 25l-1.5 4M21 25l-1.5 4" stroke="var(--zima)" stroke-width="2" stroke-linecap="round"/>'
+    : k >= 45 ? '<path d="M8 26h16M11 29h10" stroke="var(--tlum)" stroke-width="1.6" stroke-linecap="round"/>' : "";
+  return `<svg viewBox="0 0 32 32">${k === 2 || (k >= 80 && k < 85) ? slunce : ""}${mrak}${dole}</svg>`;
+}
+const st = (x) => `${Math.round(x)}°`.replace("-", "−");
+
+
+/* Grafy: SVG v reálných pixelech podle velikosti panelu */
+const CISLO = (h) => (Math.round(h * 10) / 10).toString().replace(".", ",");
+const DEFS = `<defs><linearGradient id="gx"><stop stop-color="#2f7bff"/><stop offset="1" stop-color="#19d3da"/></linearGradient><linearGradient id="gy" x2="0" y2="1"><stop stop-color="#19d3da" stop-opacity=".6"/><stop offset="1" stop-color="#19d3da" stop-opacity=".04"/></linearGradient><linearGradient id="gk" x2="0" y2="1"><stop stop-color="#ff7088" stop-opacity=".8"/><stop offset="1" stop-color="#ff7088" stop-opacity=".1"/></linearGradient><linearGradient id="gp" x2="0" y2="1"><stop stop-color="#19d3da"/><stop offset="1" stop-color="#2f7bff"/></linearGradient></defs>`;
+function kresli(id, popis, fn) {
+  const el = $(id), w = el.clientWidth, h = el.clientHeight;
+  if (w > 40 && h > 40) el.innerHTML = `<svg width="${w}" height="${h}" role="img" aria-label="${esc(popis)}">${DEFS}${fn(w, h)}</svg>`;
+}
+const txt = (x, y, t, kotva = "middle", tr = "") => `<text x="${x}" y="${y}" text-anchor="${kotva}" class="${tr}">${t}</text>`;
+const vodici = (x1, x2, y, t) => `<path class="mr" d="M${x1} ${y}H${x2}"/>${txt(x1 - 7, y + 4, t, "end")}`;
+const vlna = (b) => b.map(([x, y], i) => { if (!i) return `M${x} ${y}`; const [a, c] = b[i - 1], m = (a + x) / 2; return `C${m} ${c} ${m} ${y} ${x} ${y}`; }).join("");
+const sloupec = (x, y, w, h, r = 3) => { const q = Math.min(r, h, w / 2); return `M${x} ${y + h}v${-(h - q)}q0 ${-q} ${q} ${-q}h${w - 2 * q}q${q} 0 ${q} ${q}v${h - q}z`; };
+
+let rozsah = "7";
+function teplota() {
+  if (!pocasi) return;
+  const c = pocasi.current, nazev = POPIS[c.weather_code] ?? "";
+  $("t-cislo").textContent = st(c.temperature_2m);
+  $("t-nazev").textContent = nazev.charAt(0).toUpperCase() + nazev.slice(1);
+  $("t-pod").textContent = `pocitově ${st(c.apparent_temperature)}, vítr ${Math.round(c.wind_speed_10m)} km/h`;
+  const tyden = rozsah === "7";
+  $("t-leg").innerHTML = tyden ? '<span><i style="background:var(--cyan)"></i>nejvyšší</span><span><i style="background:var(--min)"></i>nejnižší teplota</span>' : "Teplota po hodinách";
+  let b;
+  if (tyden) {
+    const d = pocasi.daily, i0 = Math.max(0, d.time.indexOf(klic(pulnoc())));
+    b = d.time.slice(i0, i0 + 7).map((t, j) => ({ t: datum(t), k: d.weather_code[i0 + j], a: d.temperature_2m_max[i0 + j], m: d.temperature_2m_min[i0 + j], mm: d.precipitation_sum[i0 + j] }));
+  } else b = hodiny().map((i) => ({ t: new Date(pocasi.hourly.time[i]), k: pocasi.hourly.weather_code[i], a: pocasi.hourly.temperature_2m[i], p: pocasi.hourly.apparent_temperature[i] }));
+  const vse = b.flatMap((x) => (tyden ? [x.a, x.m] : [x.a])), rozp = Math.max(...vse) - Math.min(...vse), krok = rozp > 16 ? 5 : rozp > 6 ? 2 : 1;
+  const lo = Math.floor(Math.min(...vse) / krok) * krok - krok, hi = Math.ceil(Math.max(...vse) / krok) * krok + krok;
+  const popis = b.map((x) => (tyden ? `${ZKR[x.t.getDay()]} ${kratce(x.t)} ${st(x.m)} až ${st(x.a)}, ${POPIS[x.k] ?? ""}` : `${hm(x.t)} ${st(x.a)}`)).join("; ");
+  kresli("g-teplota", popis, (w, h) => {
+    const L = 36, P = 8, T = 6, B = tyden ? 74 : 26, sir = (w - L - P) / b.length;
+    const X = (i) => L + sir * (i + 0.5), Y = (v) => T + ((hi - v) / (hi - lo)) * (h - T - B);
+    let s = "";
+    for (let v = lo; v <= hi; v += krok) s += vodici(L, w - P, Y(v), st(v));
+    const max = b.map((x, i) => [X(i), Y(x.a)]), cara = vlna(max);
+    s += `<path d="${cara}V${h - B}H${X(0)}z" fill="url(#gy)" opacity=".75"/><path d="${cara}" fill="none" stroke="#19d3da" stroke-width="2.500"/>`;
+    if (tyden) s += `<path d="${vlna(b.map((x, i) => [X(i), Y(x.m)]))}" fill="none" stroke="var(--min)" stroke-width="2"/>`;
+    b.forEach((x, i) => {
+      if (tyden) {
+        s += `<circle cx="${X(i)}" cy="${Y(x.a)}" r="5" fill="#fff" stroke="#2f7bff" stroke-width="2.500"/><circle cx="${X(i)}" cy="${Y(x.m)}" r="4" fill="var(--min)" stroke="var(--pole)" stroke-width="2"/>`;
+        s += txt(X(i), Y(x.a) - 11, st(x.a), "middle", "h") + txt(X(i), Y(x.m) + 18, st(x.m), "middle", "h");
+        s += ikona(x.k).replace("<svg ", `<svg x="${X(i) - 14}" y="${h - B + 23}" width="28" height="28" `) + txt(X(i), h - B + 18, i ? `${ZKR[x.t.getDay()]} ${x.t.getDate()}.` : "Dnes") + txt(X(i), h - 5, x.mm >= 0.1 ? `${CISLO(x.mm)} mm` : "");
+      } else if (i % 4 === 0) s += `<circle cx="${X(i)}" cy="${Y(x.a)}" r="4.500" fill="#fff" stroke="#2f7bff" stroke-width="2.500"/>` + txt(X(i), Y(x.a) - 11, st(x.a), "middle", "h") + txt(X(i), h - 6, hm(x.t));
+      const tip = tyden ? `${DNY[x.t.getDay()]} ${kratce(x.t)}\n${POPIS[x.k] ?? ""}\n${st(x.m)} až ${st(x.a)}, srážky ${CISLO(x.mm)} mm` : `${hm(x.t)}: ${st(x.a)}, ${POPIS[x.k] ?? ""}\npocitově ${st(x.p)}`;
+      s += `<rect class="zas" x="${X(i) - sir / 2}" y="0" width="${sir}" height="${h}" data-tip="${esc(tip)}"/>`;
+    });
+    return s;
+  });
+}
+function hodiny() {
+  const t = new Date(); t.setMinutes(0, 0, 0);
+  const i = pocasi.hourly.time.findIndex((x) => +new Date(x) >= +t);
+  return i < 0 ? [] : Array.from({ length: 24 }, (_, n) => i + n).filter((n) => n < pocasi.hourly.time.length);
+}
+
+function srazky() {
+  const pp = pocasi?.hourly.precipitation_probability;
+  if (!pp) return;
+  const b = hodiny().map((i) => ({ t: new Date(pocasi.hourly.time[i]), p: pp[i] ?? 0 }));
+  const nej = Math.max(0, ...b.map((x) => x.p));
+  $("s-cislo").textContent = `${nej} %`;
+  kresli("g-srazky", b.map((x) => `${hm(x.t)} ${x.p} %`).join("; "), (w, h) => {
+    const L = 32, B = 22, T = 8, sir = (w - L) / b.length, Y = (v) => T + (1 - v / 100) * (h - T - B);
+    return [0, 25, 50, 75, 100].map((v) => vodici(L, w, Y(v), v)).join("") + b.map((x, i) => {
+      const v = h - B - Y(x.p);
+      return (v > 0 ? `<path d="${sloupec(L + i * sir + 1, Y(x.p), sir - 2, v, 2)}" fill="url(#gp)"/>` : "") + (i % 6 === 0 ? txt(L + i * sir, h - 4, hm(x.t), "start") : "") +
+        `<rect class="zas" x="${L + i * sir}" y="0" width="${sir}" height="${h - B}" data-tip="${hm(x.t)}: ${x.p} %"/>`;
+    }).join("");
+  });
+}
+
+function vytizeni() {
+  const v = D.vytizeni ?? { od: 8, do: 16, limitHodin: 4 }, dnes = pulnoc(), vikend = dnes.getDay() % 6 === 0;
+  const po = plus(dnes, -((dnes.getDay() + 6) % 7) + (vikend ? 7 : 0));
+  const b = [0, 1, 2, 3, 4, 7, 8, 9, 10, 11].map((n) => { const d = plus(po, n); return { d, h: obsazeno(d, v), sv: statniSvatek(d) }; });
+  const suma = (x) => x.reduce((s, y) => s + y.h, 0), jm = vikend ? ["Příští", "Přespříští"] : ["Tento", "Příští"];
+  $("v-cislo").textContent = `${CISLO(suma(b))} h`;
+  $("v-pod").textContent = `${jm[0]} týden ${CISLO(suma(b.slice(0, 5)))} h, ${jm[1].toLowerCase()} ${CISLO(suma(b.slice(5)))} h. Počítá se ${v.od}:00–${v.do}:00, limit ${v.limitHodin} h denně.`;
+  const max = Math.max(v.limitHodin + 1, Math.ceil(Math.max(...b.map((x) => x.h))));
+  kresli("g-vytizeni", b.map((x) => `${ZKR[x.d.getDay()]} ${kratce(x.d)} ${CISLO(x.h)} h`).join("; "), (w, h) => {
+    const L = 32, B = 22, T = 14, mez = 18, sir = (w - L - mez) / 10, sl = Math.min(34, sir * 0.6), Y = (y) => T + (1 - y / max) * (h - T - B);
+    let s = "";
+    for (let y = 0; y <= max; y += max > 6 ? 2 : 1) if (y !== v.limitHodin) s += vodici(L, w, Y(y), y);
+    s += `<path d="M${L} ${Y(v.limitHodin)}H${w}" stroke="var(--ink)" stroke-opacity=".7" stroke-dasharray="5 4"/>` + txt(L - 7, Y(v.limitHodin) + 4, v.limitHodin, "end", "h");
+    return s + b.map((x, i) => {
+      const cx = L + sir * (i + 0.5) + (i > 4 ? mez : 0), pres = x.h > v.limitHodin, vy = Y(0) - Y(x.h);
+      return (vy ? `<path d="${sloupec(cx - sl / 2, Y(x.h), sl, vy)}" fill="url(#${pres ? "gk" : "gy"})" stroke="${pres ? "var(--koral)" : "#19d3da"}" stroke-width="1.300"/>` + txt(cx, Y(x.h) - 5, CISLO(x.h), "middle", "h") : "") +
+        txt(cx, h - 5, x.sv ? "svátek" : `${ZKR[x.d.getDay()]} ${x.d.getDate()}.`, "middle", +x.d === +dnes ? "h" : "") +
+        `<rect class="zas" x="${cx - sir / 2}" y="0" width="${sir}" height="${h}" data-tip="${esc(`${DNY[x.d.getDay()]} ${kratce(x.d)}${x.sv ? `, ${x.sv}` : ""}\nobsazeno ${CISLO(x.h)} h`)}"/>`;
+    }).join("");
+  });
+}
+
+function hlidane() {
+  return [...(D.terminy ?? []), ...D.ukoly.filter(maTermin)].map((x) => ({ ...x, t: datum(x.termin), n: rozdil(datum(x.termin)) })).sort((a, b) => a.t - b.t);
+}
+function terminy() {
+  const s = hlidane(), brzy = s.filter((x) => x.n <= 7).length;
+  $("h-cislo").textContent = s.length;
+  if (s.length > 6) $("h-pod").textContent = `Prvních 6 z ${s.length}. Pruh se plní posledních 30 dní.`;
+  $("terminy").innerHTML = s.slice(0, 6).map((x) => {
+    const kdy = `${kratce(x.t)}${x.t.getFullYear() !== new Date().getFullYear() ? ` ${x.t.getFullYear()}` : ""}`;
+    return `<div class="ter" data-tip="${esc(`${x.nazev}\n${kdy}`)}"><p><span>${esc(x.nazev)}</span><span class="${x.n <= 7 ? "brzy" : ""}">${x.n < 0 ? `${dnu(-x.n)} po termínu` : zaKolik(x.n)}</span></p><div class="dr"><i style="width:${Math.min(100, Math.max(0, (30 - x.n) / 0.3))}%;${x.n <= 7 ? "background:var(--koral)" : ""}"></i></div></div>`;
+  }).join("") || '<p class="tl">Žádný termín nehlídám</p>';
+  odznak("zvonek", brzy, `Termíny do 7 dnů: ${brzy}`);
+}
+function odznak(id, n, popis) { const b = $(id); b.querySelector("i").textContent = n || ""; b.title = popis; b.setAttribute("aria-label", popis); }
+
+function oslavy() {
+  const dnes = pulnoc();
+  return D.narozeniny.map((n) => {
+    let d = new Date(dnes.getFullYear(), n.mesic - 1, n.den);
+    if (d < dnes) d = new Date(dnes.getFullYear() + 1, n.mesic - 1, n.den);
+    return { ...n, d, za: rozdil(d), vek: n.rok ? d.getFullYear() - n.rok : null };
+  }).sort((a, b) => a.za - b.za);
+}
+function narozeniny() {
+  const s = oslavy(), x = s[0], blizko = s.filter((n) => n.za <= 30).length;
+  odznak("srdce", blizko, `Narozeniny do 30 dnů: ${blizko}`);
+  $("n-cislo").textContent = x ? x.za : "–";
+  $("n-pod").textContent = !x ? "doplň do narozeniny.md" : x.za === 0 ? "slaví se dnes" : `${x.za === 1 ? "den" : x.za < 5 ? "dny" : "dnů"} do nejbližších`;
+  const o = 2 * Math.PI * 78;
+  $("kruh").innerHTML = x ? `<svg viewBox="0 0 172 172" aria-hidden="true">${DEFS}<circle cx="86" cy="86" r="78" fill="none" stroke="#1d1b28" stroke-width="7"/><circle cx="86" cy="86" r="78" fill="none" stroke="url(#gx)" stroke-width="7" stroke-linecap="round" stroke-dasharray="${o * (1 - x.za / 366)} ${o}" transform="rotate(-90 86 86)"/></svg><div>${x.vek ? `<strong>${x.vek} let</strong>` : ""}${esc(x.jmeno)}<br><small>${kratce(x.d)}</small></div>` : "";
+  $("lide").innerHTML = s.map((n) => `<li><span>${esc(n.jmeno)}${n.vek ? ` (${n.vek})` : ""}</span><span class="${n.za <= 7 ? "brzy" : ""}">${kratce(n.d)}</span></li>`).join("");
+}
+function prepniLidi(vse) { $("lide").hidden = !vse; $("kruh").hidden = vse; $("n-vice").textContent = vse ? "◂ Nejbližší" : "Všechny ▸"; }
+
+function mapaUdalosti() {
+  const dnes = pulnoc(), konec = plus(dnes, 21), b = udalosti.filter((u) => u.do > new Date() && u.od < konec);
+  $("u-cislo").textContent = b.length;
+  kresli("g-udalosti", b.map((u) => `${kratce(u.od)} ${u.nazev}`).join("; ") || "Žádné události", (w, h) => {
+    const L = 38, B = 22, T = 8, sir = (w - L) / 21, Y = (x) => T + ((x - 6) / 16) * (h - T - B);
+    let s = [6, 10, 14, 18, 22].map((x) => vodici(L, w, Y(x), `${x}:00`)).join("");
+    for (let i = 0; i < 21; i++) { const d = plus(dnes, i); if (d.getDay() === 1) s += txt(L + sir * (i + 0.5), h - 4, kratce(d), i ? "middle" : "start"); }
+    return s + b.map((u) => {
+      const d = u.od < dnes ? dnes : u.od, x = L + sir * (rozdil(d) + 0.5), y = Y(u.celodenni ? 6 : Math.min(22, Math.max(6, d.getHours() + d.getMinutes() / 60)));
+      return `<circle cx="${x}" cy="${y}" r="5" fill="#fff" stroke="#2f7bff" stroke-width="2.500"/><circle class="zas" cx="${x}" cy="${y}" r="12" style="cursor:pointer" data-den="${klic(d)}" data-tip="${esc(`${ZKR[d.getDay()]} ${kratce(d)} ${u.celodenni ? "celý den" : `${hm(u.od)}–${hm(u.do)}`}\n${u.nazev}`)}"/>`;
+    }).join("");
+  });
+}
+
+// Délka dne v hodinách podle zeměpisné šířky.
+function delkaDne(d) {
+  const r = Math.PI / 180, n = Math.round((d - new Date(d.getFullYear(), 0, 0)) / 864e5), f = (D.misto?.lat ?? 49.7) * r;
+  const dk = -23.44 * r * Math.cos((2 * Math.PI * (n + 10)) / 365);
+  return (2 * Math.acos((Math.sin(-0.833 * r) - Math.sin(f) * Math.sin(dk)) / (Math.cos(f) * Math.cos(dk)))) / (15 * r);
+}
+function svetlo() {
+  const dnes = pulnoc(), rok = dnes.getFullYear(), hod = (x) => { const m = Math.round(x * 60); return `${Math.floor(m / 60)}:${String(m % 60).padStart(2, "0")}`; };
+  const d = pocasi?.daily, i = d ? d.time.indexOf(klic(dnes)) : -1;
+  $("d-cislo").textContent = hod(i >= 0 ? (new Date(d.sunset[i]) - new Date(d.sunrise[i])) / 36e5 : delkaDne(dnes));
+  $("d-pod").textContent = i >= 0 ? `od ${hm(new Date(d.sunrise[i]))} do ${hm(new Date(d.sunset[i]))}` : "hodin dnes";
+  kresli("g-svetlo", `Délka dne v roce ${rok}, dnes ${hod(delkaDne(dnes))} h`, (w, h) => {
+    const L = 28, P = 8, B = 22, T = 8, X = (n) => L + (n / 365) * (w - L - P), Y = (v) => T + (1 - v / 18) * (h - T - B);
+    const b = Array.from({ length: 74 }, (_, k) => [X(k * 5), Y(delkaDne(new Date(rok, 0, 1 + k * 5)))]), n = Math.round((dnes - new Date(rok, 0, 1)) / 864e5);
+    let s = [0, 6, 12, 18].map((v) => vodici(L, w - P, Y(v), v)).join("") + `<path d="M${b.map((p) => p.join(" ")).join("L")}V${Y(0)}H${L}z" fill="url(#gp)" opacity=".9"/>`;
+    for (let m = 0; m < 12; m++) {
+      const a = X(Math.round((new Date(rok, m, 1) - new Date(rok, 0, 1)) / 864e5)), sr = new Date(rok, m, 15);
+      if (m % 2 === 0) s += txt(a + 8, h - 4, `${m + 1}.`);
+      s += `<rect class="zas" x="${a}" y="0" width="${(w - L - P) / 12}" height="${h - B}" data-tip="${kratce(sr)}: ${hod(delkaDne(sr))} h světla"/>`;
+    }
+    return s + `<circle cx="${X(n)}" cy="${Y(delkaDne(dnes))}" r="6" fill="#fff" stroke="#1d1b28" stroke-width="2" data-tip="Dnes ${hod(delkaDne(dnes))} h"/>`;
+  });
+}
+
+function hlava() {
+  const t = new Date(), sv = statniSvatek(t), j = jmeniny(t);
+  $("cas").textContent = hm(t);
+  $("den").textContent = DNY[t.getDay()] + ":";
+  $("datum").textContent = `${t.getDate()}. ${MES[t.getMonth()]} ${t.getFullYear()}` + (sv ? `, ${sv}` : "") + (j ? `. Svátek má ${j}.` : "");
+  const slavi = oslavy().filter((n) => n.za === 0).map((n) => n.jmeno), u = udalosti.find((x) => x.od > t);
+  $("dalsi").textContent = (slavi.length ? `Dnes slaví narozeniny: ${slavi.join(", ")}. ` : "") + (u ? `Další v kalendáři ${zaKolik(rozdil(u.od))}${u.celodenni ? "" : ` v ${hm(u.od)}`}: ${u.nazev}` : "Kalendář je volný.");
+}
+
+const venku = (u) => /TJ\s?\d+|trénink|zápas|utkání/i.test(u.nazev) && !/posilovn|příprav|kurz/i.test(u.nazev) && !u.celodenni;
+
+function dobreVedet() {
+  const dnes = pulnoc(), out = [], pridej = (a, b, c = "") => out.push(`<div><dt>${a}</dt><dd>${b}<small>${c}</small></dd></div>`);
+
+  const tr = udalosti.find((u) => venku(u) && u.do > new Date());
+  if (tr) {
+    const h = pocasi?.hourly, i = h ? h.time.indexOf(`${klic(tr.od)}T${String(tr.od.getHours()).padStart(2, "0")}:00`) : -1;
+    const kdy = `${ZKR[tr.od.getDay()]} ${kratce(tr.od)} v ${hm(tr.od)}`;
+    if (i >= 0 && h.temperature_2m[i] != null) {
+      const daleko = rozdil(tr.od) > 7 ? " Zatím jen orientačně." : "";
+      pridej("Počasí na trénink venku", `${st(h.temperature_2m[i])}, ${POPIS[h.weather_code[i]] ?? ""}`, `${kdy}, pocitově ${st(h.apparent_temperature[i])}.${daleko}`);
+    } else pridej("Příští trénink venku", kdy, "Předpověď zatím není");
+  }
+  if (pocasi) {
+    const d = pocasi.daily, i = Math.max(0, d.time.indexOf(klic(dnes)));
+    const mraz = d.time.findIndex((t, j) => j > i && j <= i + 7 && d.temperature_2m_min[j] < 0);
+    pridej("Mráz do týdne", mraz < 0 ? "Nečeká se" : `${ZKR[datum(d.time[mraz]).getDay()]} ${kratce(datum(d.time[mraz]))}, ${st(d.temperature_2m_min[mraz])}`, mraz < 0 ? "Noční teploty zůstanou nad nulou" : "První noc pod nulou");
+  }
+  if (vzduch?.current?.european_aqi != null) {
+    const q = vzduch.current.european_aqi;
+    pridej("Kvalita vzduchu", q <= 20 ? "Dobrá" : q <= 40 ? "Přijatelná" : q <= 60 ? "Zhoršená" : q <= 80 ? "Špatná" : "Velmi špatná", `Evropský index ${Math.round(q)}`);
+  }
+  for (let i = 0; i < 366; i++) {
+    const d = plus(dnes, i), s = statniSvatek(d);
+    if (s) { pridej("Nejbližší státní svátek", s, `${DNY[d.getDay()].toLowerCase()} ${kratce(d)}, ${zaKolik(i)}`); break; }
+  }
+  $("vedet").innerHTML = out.join("");
+}
+
+function pata(chybaPocasi = "") {
+  const f = (s) => { const d = new Date(s); return `${kratce(d)} v ${hm(d)}`; };
+  const casti = ["Ukázka se smyšlenými daty."];
+  if (D.vytvoreno) casti.push(`Data načtena ${f(D.vytvoreno)}.`);
+  if (D.kopie?.nacteno) {
+    const stare = Date.now() - new Date(D.kopie.nacteno) > 2 * 864e5;
+    casti.push(`<span class="${stare ? "chyba" : ""}">Z uložené kopie z ${f(D.kopie.nacteno)}${stare ? " (může být zastaralá)" : ""}: ${D.kopie.kalendare.map(esc).join(", ")}.</span>`);
+  }
+  casti.push(`Počasí: Open-Meteo, ${esc(D.misto?.nazev)}.`);
+  for (const c of [...D.chyby, chybaPocasi].filter(Boolean)) casti.push(`<span class="chyba">${esc(c)}</span>`);
+  $("pata").innerHTML = casti.join(" ");
+}
+
+const grafy = () => { teplota(); srazky(); vytizeni(); mapaUdalosti(); svetlo(); };
+function vse() { hlava(); kalendar(); narozeniny(); terminy(); ukoly(); dobreVedet(); grafy(); vykreslenyDen = klic(new Date()); }
+
+async function nactiPocasi() {
+  const { lat, lon } = D.misto ?? {};
+  if (lat == null) { $("t-pod").textContent = "Chybí místo v nastaveni.json"; return pata("Chybí místo pro počasí v souboru nastaveni.json."); }
+  const misto = `latitude=${lat}&longitude=${lon}&timezone=Europe%2FPrague`;
+  const get = async (u) => { const r = await fetch(u); if (!r.ok) throw new Error(r.status); return r.json(); };
+  const [p, v] = await Promise.allSettled([
+    get(`https://api.open-meteo.com/v1/forecast?${misto}&forecast_days=16&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m&hourly=temperature_2m,apparent_temperature,weather_code,precipitation_probability&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,sunrise,sunset`),
+    get(`https://air-quality-api.open-meteo.com/v1/air-quality?${misto}&current=european_aqi`),
+  ]);
+  if (v.status === "fulfilled") vzduch = v.value;
+  if (p.status === "fulfilled") { pocasi = p.value; pata(); }
+  else { if (!pocasi) $("t-pod").textContent = "Nepodařilo se načíst, zkontroluj internet"; pata("Počasí se nepodařilo aktualizovat."); }
+  dobreVedet(); grafy();
+}
+
+const kam = (id) => $(id).scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth", block: "center" });
+const ukazDen = (k) => { vybrany = k; kalendar(); kam("p-kalendar"); };
+$("zvonek").onclick = () => kam("p-terminy");
+$("srdce").onclick = () => { prepniLidi(true); kam("p-narozeniny"); };
+$("domu").onclick = () => { vybrany = null; kalendar(); prepniLidi(false); scrollTo({ top: 0 }); };
+$("n-vice").onclick = () => prepniLidi($("lide").hidden);
+$("u-vice").onclick = () => ukazDen(null);
+$("volby").onclick = (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  rozsah = b.dataset.r;
+  for (const x of $("volby").children) x.setAttribute("aria-pressed", x === b);
+  teplota();
+};
+$("g-udalosti").onclick = (e) => { const d = e.target.dataset?.den; if (d) ukazDen(d); };
+
+const bezHacku = (s) => String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+function hledej() {
+  const q = bezHacku($("hledej").value.trim()), el = $("nalezeno");
+  el.hidden = !q;
+  if (!q) return;
+  const s = [
+    ...udalosti.map((u) => ({ n: u.nazev, p: `Událost ${kratce(u.od)}${u.celodenni ? "" : ` v ${hm(u.od)}`}`, den: klic(u.od) })),
+    ...hlidane().map((x) => ({ n: x.nazev, p: `Termín ${kratce(x.t)}`, kam: "p-terminy" })),
+    ...D.ukoly.filter((u) => !maTermin(u)).map((u) => ({ n: u.nazev, p: "Úkol bez termínu", kam: "p-ukoly" })),
+    ...oslavy().map((n) => ({ n: n.jmeno, p: `Narozeniny ${kratce(n.d)}`, kam: "p-narozeniny" })),
+  ].filter((x) => bezHacku(x.n).includes(q)).slice(0, 12);
+  el.innerHTML = s.map((x) => `<button data-cil="${x.kam ?? ""}" data-kdy="${x.den ?? ""}">${esc(x.n)}<small>${x.p}</small></button>`).join("") || '<p class="tl">Nic jsem nenašel</p>';
+}
+$("hledej").oninput = hledej;
+$("hledej").onfocus = hledej;
+$("nalezeno").onclick = (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  $("nalezeno").hidden = true;
+  if (b.dataset.kdy) return ukazDen(b.dataset.kdy);
+  if (b.dataset.cil === "p-narozeniny") prepniLidi(true);
+  kam(b.dataset.cil);
+};
+addEventListener("keydown", (e) => { if (e.key === "Escape") $("nalezeno").hidden = true; });
+addEventListener("pointerdown", (e) => { if (!e.target.closest(".hledat")) $("nalezeno").hidden = true; });
+
+addEventListener("pointermove", (e) => {
+  const c = e.target.closest?.("[data-tip]"), t = $("tip");
+  t.hidden = !c;
+  if (!c) return;
+  t.textContent = c.dataset.tip;
+  t.style.left = `${Math.min(e.clientX + 14, innerWidth - t.offsetWidth - 8)}px`;
+  t.style.top = `${e.clientY + 18 + t.offsetHeight > innerHeight ? e.clientY - t.offsetHeight - 10 : e.clientY + 18}px`;
+});
+
+$("mrizka").addEventListener("click", (e) => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  vybrany = vybrany === b.dataset.den ? null : b.dataset.den;
+  kalendar();
+  $("mrizka").querySelector(`[data-den="${b.dataset.den}"]`)?.focus();
+});
+
+vse(); pata(); nactiPocasi();
+let cekani; new ResizeObserver(() => { clearTimeout(cekani); cekani = setTimeout(grafy, 80); }).observe(document.querySelector("main"));
+setInterval(() => { hlava(); if (vykreslenyDen !== klic(new Date())) vse(); }, 10000);
+setInterval(nactiPocasi, 30 * 6e4);
+}
+</script>
+</body>
+</html>
