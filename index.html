@@ -203,7 +203,7 @@ window.DATA = (() => {
   return {
     misto: { nazev: "Praha", lat: 50.08, lon: 14.43 },
     udalosti,
-    vytizeni: { od: 8, do: 16, limitHodin: 4 },
+    vytizeni: { od: 8, do: 19, limitHodin: 5.5 },
     terminy: [{ termin: klic(den(5)), nazev: "Technická kontrola auta" }, { termin: klic(den(12)), nazev: "Vyprší pojištění domácnosti" }, { termin: klic(den(26)), nazev: "Konec platnosti průkazu" }],
     ukoly: [
       { nazev: "Odeslat nabídku kavárně", termin: klic(den(2)), priorita: "A" }, { nazev: "Objednat dresy", termin: klic(den(9)), priorita: "B" },
@@ -387,13 +387,13 @@ function vytizeni() {
   const b = [0, 1, 2, 3, 4, 7, 8, 9, 10, 11].map((n) => { const d = plus(po, n); return { d, h: obsazeno(d, v), sv: statniSvatek(d) }; });
   const suma = (x) => x.reduce((s, y) => s + y.h, 0), jm = vikend ? ["Příští", "Přespříští"] : ["Tento", "Příští"];
   $("v-cislo").textContent = `${CISLO(suma(b))} h`;
-  $("v-pod").textContent = `${jm[0]} týden ${CISLO(suma(b.slice(0, 5)))} h, ${jm[1].toLowerCase()} ${CISLO(suma(b.slice(5)))} h. Počítá se ${v.od}:00–${v.do}:00, limit ${v.limitHodin} h denně.`;
+  $("v-pod").textContent = `${jm[0]} týden ${CISLO(suma(b.slice(0, 5)))} h, ${jm[1].toLowerCase()} ${CISLO(suma(b.slice(5)))} h. Počítá se ${v.od}:00–${v.do}:00, limit ${CISLO(v.limitHodin)} h denně.`;
   const max = Math.max(v.limitHodin + 1, Math.ceil(Math.max(...b.map((x) => x.h))));
   kresli("g-vytizeni", b.map((x) => `${ZKR[x.d.getDay()]} ${kratce(x.d)} ${CISLO(x.h)} h`).join("; "), (w, h) => {
     const L = 32, B = 22, T = 14, mez = 18, sir = (w - L - mez) / 10, sl = Math.min(34, sir * 0.6), Y = (y) => T + (1 - y / max) * (h - T - B);
     let s = "";
-    for (let y = 0; y <= max; y += max > 6 ? 2 : 1) if (y !== v.limitHodin) s += vodici(L, w, Y(y), y);
-    s += `<path d="M${L} ${Y(v.limitHodin)}H${w}" stroke="var(--ink)" stroke-opacity=".7" stroke-dasharray="5 4"/>` + txt(L - 7, Y(v.limitHodin) + 4, v.limitHodin, "end", "h");
+    for (let y = 0; y <= max; y += max > 6 ? 2 : 1) if (Math.abs(y - v.limitHodin) > max / 9) s += vodici(L, w, Y(y), y);
+    s += `<path d="M${L} ${Y(v.limitHodin)}H${w}" stroke="var(--ink)" stroke-opacity=".7" stroke-dasharray="5 4"/>` + txt(L - 7, Y(v.limitHodin) + 4, CISLO(v.limitHodin), "end", "h");
     return s + b.map((x, i) => {
       const cx = L + sir * (i + 0.5) + (i > 4 ? mez : 0), pres = x.h > v.limitHodin, vy = Y(0) - Y(x.h);
       return (vy ? `<path d="${sloupec(cx - sl / 2, Y(x.h), sl, vy)}" fill="url(#${pres ? "gk" : "gy"})" stroke="${pres ? "var(--koral)" : "#19d3da"}" stroke-width="1.300"/>` + txt(cx, Y(x.h) - 5, CISLO(x.h), "middle", "h") : "") +
