@@ -82,7 +82,26 @@ li:first-child{border:0}
 li span:last-child{flex:none;color:var(--tlum)}
 [hidden]{display:none!important}
 
-.s4{grid-column:span 4}.s5{grid-column:span 5}#p-kalendar,.s5{grid-row:4/6}.s12{grid-column:10/13}#vedet{grid-template-columns:minmax(0,1fr)!important}
+.s4{grid-column:span 4}.s5{grid-column:span 5}#p-kalendar,.s5{grid-row:5/7}
+#p-rozpis{grid-column:1/6;grid-row:4}#p-akcie{grid-column:6/13;grid-row:4}
+main:has(#p-akcie[hidden]) #p-rozpis{grid-column:1/-1}
+.rd{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;padding:6px 0;border-top:1px solid var(--cara)}
+.rd:first-child{border:0}
+.rd>b{font-weight:500}
+.rd p{display:flex;gap:8px;overflow-wrap:anywhere}
+.rd p+p{margin-top:3px}
+.rd em{font-style:normal;color:var(--zima);flex:none;width:86px;font-variant-numeric:tabular-nums}
+.rd em.ter{color:var(--hlavni)}
+.rd.volno{color:var(--tlum)}.rd.volno>b{font-weight:400}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{font-weight:400;font-size:12.5px;color:var(--tlum);text-align:right;padding:0 0 6px 12px}
+td{border-top:1px solid var(--cara);padding:6px 0 6px 12px;text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left;padding-left:0;white-space:normal}
+td svg{display:block;width:84px;height:24px;margin-left:auto}
+.dolu{color:var(--koral)}.nahoru{color:var(--zima)}
+.prop{display:flex;align-items:center;gap:10px;justify-content:flex-end}
+.prop .dr{width:90px}.prop span{width:52px}
+.prop .dr i{margin-left:auto;background:var(--hlavni)}.prop .velky-propad{background:var(--koral)!important}.s12{grid-column:10/13}#vedet{grid-template-columns:minmax(0,1fr)!important}
 .mrizka{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
 .mrizka>span{text-align:center;font-size:13px;color:var(--tlum)}
 .mrizka button{height:50px;border-radius:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;line-height:1.1}
@@ -107,8 +126,8 @@ dd{margin:1px 0 0;font-size:18px;line-height:1.3}
 dd small{display:block;font-size:13px;color:var(--tlum);margin-top:2px}
 footer{padding:14px 0 24px;font-size:12.5px;color:var(--tlum)}
 footer .chyba{color:var(--koral)}
-@media(max-width:1020px){.velky,.siroky,.s5,.s12{grid-column:1/-1;grid-row:auto}#p-kalendar{grid-row:auto}#vedet{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))!important}section.karta,.s4{grid-column:span 6}.velky .plocha{min-height:300px}}
-@media(max-width:600px){.obal{padding:0 12px}section.karta,.s4{grid-column:1/-1}#terminy{grid-template-columns:minmax(0,1fr)}.lista{gap:12px;flex-wrap:wrap}.hledat{order:5;width:100%}.hl{flex-wrap:wrap}}
+@media(max-width:1020px){.velky,.siroky,.s5,.s12{grid-column:1/-1;grid-row:auto}#p-kalendar{grid-row:auto}#p-rozpis,#p-akcie{grid-column:1/-1;grid-row:auto}#vedet{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))!important}section.karta,.s4{grid-column:span 6}.velky .plocha{min-height:300px}}
+@media(max-width:600px){.trend,.zarok{display:none}.prop .dr{width:44px}.obal{padding:0 12px}section.karta,.s4{grid-column:1/-1}#terminy{grid-template-columns:minmax(0,1fr)}.lista{gap:12px;flex-wrap:wrap}.hledat{order:5;width:100%}.hl{flex-wrap:wrap}}
 </style>
 </head>
 <body>
@@ -157,6 +176,8 @@ footer .chyba{color:var(--koral)}
     <div class="hl"><svg class="i" viewBox="0 0 24 24"><path d="M3 18h18M6 18a6 6 0 0 1 12 0M12 5v3M4.500 9.500l2 2M19.500 9.500l-2 2M8 21.500h8"/></svg><span class="cislo" id="d-cislo"></span><div><h2>Denní světlo</h2><p id="d-pod"></p></div></div>
     <div class="plocha" id="g-svetlo"></div>
   </section>
+  <section id="p-rozpis"><div class="hl"><svg class="i" viewBox="0 0 24 24"><path d="M4 6l1.500 1.500L8 5M4 12l1.500 1.500L8 11M4 18l1.500 1.500L8 17M11 6.500h9M11 12.500h9M11 18.500h9"/></svg><span class="cislo" id="r-cislo"></span><div><h2>Rozpis úkolů</h2><p id="r-pod"></p></div></div><div id="rozpis"></div></section>
+  <section id="p-akcie" hidden><div class="hl"><svg class="i" viewBox="0 0 24 24"><path d="M3 5l6 7 4-3 8 9M21 12.500V18h-5.500"/></svg><span class="cislo" id="a-cislo"></span><div><h2>Akcie</h2><p id="a-pod"></p></div></div><div id="akcie"></div><p class="tl popis" id="a-popis"></p></section>
   <section class="s4" id="p-kalendar"><div class="hl"><h2>Kalendář</h2></div><div class="mrizka" id="mrizka"></div></section>
   <section class="s5"><div class="hl"><h2>Co tě čeká</h2></div><div id="udalosti"></div></section>
   <section class="karta" id="p-ukoly"><div class="hl"><h2>Úkoly bez termínu</h2></div><ul id="ukoly"></ul></section>
@@ -190,17 +211,31 @@ window.DATA = (() => {
   const cas = (s) => s.split(":").map(Number);
   // [den v týdnu od pondělí, od, do, název]
   const tyden = [
-    [0, "8:00", "9:30", "Příprava kurzu fotografie"], [0, "10:00", "11:00", "Porada týmu"],
-    [1, "9:00", "12:00", "Práce na webu pro kavárnu"], [1, "13:00", "15:30", "Natáčení videa"], [1, "17:00", "18:30", "Trénink mladších žáků"],
+    [0, "8:00", "9:30", "[Kurzy] Příprava kurzu fotografie"], [0, "10:00", "11:00", "Porada týmu"],
+    [1, "9:00", "12:00", "[Projekty] Web pro kavárnu"], [1, "13:00", "15:30", "[Kurzy] Natáčení videa"], [1, "17:00", "18:30", "Trénink mladších žáků"],
     [2, "8:30", "10:00", "Schůzka s klientem"], [2, "18:00", "19:00", "Jóga"],
-    [3, "9:00", "11:30", "Psaní článku"], [3, "17:00", "18:30", "Trénink mladších žáků"],
-    [4, "10:00", "11:30", "Uzávěrka faktur"], [5, "10:00", "12:00", "Zápas mladších žáků"],
+    [3, "9:00", "11:30", "[Projekty] Psaní článku"], [3, "17:00", "18:30", "Trénink mladších žáků"],
+    [4, "10:00", "11:30", "[Projekty] Uzávěrka faktur"], [5, "10:00", "12:00", "Zápas mladších žáků"],
   ];
   const udalosti = [0, 1, 2, 3, 4].flatMap((t) => tyden.filter((_, i) => t < 2 || (i + t) % 3).map(([d, a, b, nazev]) => (
     { od: den(t * 7 + d - po, ...cas(a)).toISOString(), do: den(t * 7 + d - po, ...cas(b)).toISOString(), nazev, kalendar: "Ukázka" })))
     .sort((a, b) => a.od.localeCompare(b.od));
   const oslava = (n, jmeno, vek) => { const d = den(n); return { den: d.getDate(), mesic: d.getMonth() + 1, jmeno, rok: d.getFullYear() - vek }; };
+  // Smyšlené firmy: [název, měna, cena, propad od maxima, změna za den, změna za rok]
+  const akcie = [
+    ["Robotika Vega", "USD", 48.2, -0.57, -0.021, 0.34], ["Čipy Orion", "USD", 132.4, -0.41, 0.013, -0.22], ["Filmy Komet", "USD", 71.9, -0.33, -0.008, -0.28],
+    ["Banka Morava", "CZK", 864, -0.23, 0.004, -0.11], ["Elektro Auto", "USD", 214.6, -0.18, -0.016, 0.09], ["Energie Sever", "CZK", 1120, -0.09, 0.007, 0.12],
+    ["Obchod Plus", "USD", 187.3, -0.06, 0.011, 0.19], ["Limonády Zora", "USD", 63.5, -0.03, 0.002, 0.27],
+  ].map(([nazev, mena, cena, propad, zden, rok], n) => {
+    const max = cena / (1 + propad), start = cena / (1 + rok), vrchol = 20 + ((n * 7) % 22), top = Math.max(max * 0.98, start);
+    const trend = Array.from({ length: 51 }, (_, i) => {
+      const zaklad = i <= vrchol ? start + ((top - start) * i) / vrchol : top + ((cena - top) * (i - vrchol)) / (50 - vrchol);
+      return i === 50 ? cena : Math.min(max, zaklad * (1 + 0.035 * Math.sin(i * 1.7 + n) + 0.02 * Math.sin(i * 4.1 + n * 2)));
+    });
+    return { symbol: "smyšlená firma", nazev, mena, cena, max, den: zden, rok, propad, cas: den(-1, 22).toISOString(), trend };
+  });
   return {
+    akcie,
     misto: { nazev: "Praha", lat: 50.08, lon: 14.43 },
     udalosti,
     vytizeni: { od: 8, do: 20, limitHodin: 5.5 },
@@ -527,8 +562,43 @@ function pata(chybaPocasi = "") {
   $("pata").innerHTML = casti.join(" ");
 }
 
+// Úkoly po dnech: naplánované bloky "[Oblast] ..." a termíny. Začíná dnem rozpisOd, později dneškem.
+function rozpis() {
+  const dnes = pulnoc(), od = D.rozpisOd ? datum(D.rozpisOd) : dnes, start = od > dnes ? od : dnes;
+  let pocet = 0;
+  const radky = Array.from({ length: 14 }, (_, i) => {
+    const d = plus(start, i), sv = statniSvatek(d), vikend = d.getDay() % 6 === 0;
+    const bloky = veDni(d).filter((u) => /^\[[^\]]+\]/.test(u.nazev)).map((u) => `<p><em>${hm(u.od)}–${hm(u.do)}</em><span>${esc(u.nazev)}</span></p>`);
+    const ter = hlidane().filter((x) => +x.t === +d || (i === 0 && x.t < d)).map((x) => `<p><em class="ter">${x.n < 0 ? "po termínu" : "termín"}</em><span>${esc(x.nazev)}</span></p>`);
+    pocet += bloky.length + ter.length;
+    const obsah = [...ter, ...bloky].join("");
+    return `<div class="rd ${obsah ? "" : "volno"}"><b>${ZKR[d.getDay()]} ${kratce(d)}</b><div>${obsah || (sv ? `Volno: ${sv}` : vikend ? "Volno: víkend" : "Bez úkolů")}</div></div>`;
+  });
+  $("r-cislo").textContent = pocet;
+  $("r-pod").textContent = `${kratce(start)} až ${kratce(plus(start, 13))} ${plus(start, 13).getFullYear()}, bloky a termíny`;
+  $("rozpis").innerHTML = radky.join("");
+}
+
+function akcie() {
+  const s = [...(D.akcie ?? [])].sort((a, b) => a.propad - b.propad);
+  $("p-akcie").hidden = !s.length;
+  if (!s.length) return;
+  const pct = (y, m = 1) => { const x = Math.round(y * 100 * 10 ** m) / 10 ** m / 100 || 0; return `${x > 0 ? "+" : ""}${(x * 100).toLocaleString("cs-CZ", { minimumFractionDigits: m, maximumFractionDigits: m })} %`.replace("-", "−"); };
+  const barva = (x) => (x < 0 ? "dolu" : "nahoru"), cas = (t) => { const d = new Date(t); return `${kratce(d)} v ${hm(d)}`; };
+  const usa = s.filter((a) => a.mena === "USD").map((a) => a.cas).sort().at(-1);
+  $("a-cislo").textContent = pct(s[0].propad, 0);
+  $("a-pod").textContent = `největší propad od ročního maxima: ${s[0].nazev}`;
+  $("a-popis").textContent = `Seřazeno od největšího propadu. Firmy i ceny jsou smyšlené.`;
+  $("akcie").innerHTML = `<table><thead><tr><th>Akcie</th><th class="trend">Vývoj za rok</th><th>Cena</th><th>Den</th><th class="zarok">Rok</th><th>Od maxima</th></tr></thead><tbody>${s.map((a) => {
+    const lo = Math.min(...a.trend), r = Math.max(...a.trend) - lo || 1;
+    const cara = a.trend.map((v, i) => `${((i / (a.trend.length - 1)) * 80 + 2).toFixed(1)} ${(22 - ((v - lo) / r) * 20).toFixed(1)}`).join("L");
+    const cena = a.cena.toLocaleString("cs-CZ", { style: "currency", currency: a.mena, currencyDisplay: "narrowSymbol", minimumFractionDigits: a.mena === "CZK" ? 0 : 2, maximumFractionDigits: 2 });
+    return `<tr data-tip="${esc(`${a.nazev} (${a.symbol})\nroční maximum ${a.max.toLocaleString("cs-CZ", { maximumFractionDigits: 2 })} ${a.mena}\ncena k ${cas(a.cas)}`)}"><td>${esc(a.nazev)}</td><td class="trend"><svg viewBox="0 0 84 24" aria-hidden="true"><path d="M${cara}" fill="none" stroke="var(--modra)" stroke-width="1.600"/></svg></td><td>${cena}</td><td class="${barva(a.den)}">${pct(a.den)}</td><td class="zarok ${barva(a.rok)}">${pct(a.rok, 0)}</td><td><div class="prop"><div class="dr"><i class="${a.propad <= -0.2 ? "velky-propad" : ""}" style="width:${Math.min(100, -a.propad * 100)}%"></i></div><span>${pct(a.propad, 0)}</span></div></td></tr>`;
+  }).join("")}</tbody></table>`;
+}
+
 const grafy = () => { teplota(); srazky(); vytizeni(); mapaUdalosti(); svetlo(); };
-function vse() { hlava(); kalendar(); narozeniny(); terminy(); ukoly(); dobreVedet(); grafy(); vykreslenyDen = klic(new Date()); }
+function vse() { hlava(); kalendar(); narozeniny(); terminy(); ukoly(); rozpis(); akcie(); dobreVedet(); grafy(); vykreslenyDen = klic(new Date()); }
 
 async function nactiPocasi() {
   const { lat, lon } = D.misto ?? {};
