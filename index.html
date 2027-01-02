@@ -65,7 +65,7 @@ svg text.h{fill:var(--ink);font-weight:500;paint-order:stroke;stroke:var(--pole)
 
 #terminy{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 26px;align-content:space-evenly;flex:1}
 .ter p{display:flex;justify-content:space-between;gap:10px;font-size:13px;margin-bottom:5px}
-.ter p span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ter p span:first-of-type{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ter p span:last-child{flex:none;color:var(--tlum)}
 .ter .brzy,.brzy{color:var(--koral)!important;font-weight:500}
 .dr{height:6px;border-radius:3px;background:#0b141e;overflow:hidden}
@@ -81,6 +81,13 @@ li{padding:7px 0;border-top:1px solid var(--cara);display:flex;justify-content:s
 li:first-child{border:0}
 li span:last-child{flex:none;color:var(--tlum)}
 [hidden]{display:none!important}
+.hot{position:relative;flex:none;width:18px;height:18px;margin-top:1px;border:1.5px solid var(--tlum);border-radius:4px}
+.hot::before{content:"";position:absolute;inset:-7px}
+.hot::after{content:"";position:absolute;left:5px;top:1px;width:5px;height:10px;border:solid var(--bg);border-width:0 2px 2px 0;transform:rotate(45deg);opacity:0}
+.hot:hover,.hot:disabled{background:var(--hlavni);border-color:var(--hlavni)}.hot:hover::after,.hot:disabled::after{opacity:1}
+li .hot+span{flex:1}
+#zprava{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:8;display:flex;gap:18px;align-items:center;max-width:min(560px,92vw);background:var(--pole2);border:1px solid var(--cara);border-radius:6px;padding:11px 18px;box-shadow:0 14px 34px #0009}
+#zprava button{color:var(--hlavni);font-weight:500;flex:none}
 
 .s4{grid-column:span 4}.s5{grid-column:span 5}#p-kalendar,.s5{grid-row:5/7}
 #p-rozpis{grid-column:1/6;grid-row:4}#p-akcie{grid-column:6/13;grid-row:4}
@@ -186,6 +193,7 @@ footer .chyba{color:var(--koral)}
 <footer id="pata"></footer>
 </div>
 <div id="tip" hidden></div>
+<div id="zprava" role="status" hidden><span></span><button>Vrátit</button></div>
 
 <script>// Jmeniny z aplikace Noční hodiny. Vykřičník = státní svátek bez jména.
 const SVATKY = [
@@ -248,6 +256,8 @@ window.DATA = (() => {
     chyby: [],
   };
 })();
+DATA.lzeOdskrtnout = true;
+DATA.ukoly.forEach((u, i) => (u.id = "u|" + i));
 </script>
 <script>
 {
@@ -310,12 +320,17 @@ function kalendar() {
   }).join("") || '<p class="tl">V příštích dvou měsících nic naplánovaného.</p>';
 }
 
+// Odškrtávání: funguje jen v dashboardu spuštěném z plochy, kopie pro mobil je ke čtení.
+const splneno = (id) => (D.hotovo ?? []).includes(id);
+const idTermin = (x) => x.id ?? `t|${x.termin}|${x.nazev}`;
+const idBlok = (u) => `b|${u.od.toISOString()}|${u.nazev}`;
+const ctverec = (id, nazev) => (D.lzeOdskrtnout ? `<button class="hot" data-hotovo="${esc(id)}" data-nazev="${esc(nazev)}" aria-label="Splněno: ${esc(nazev)}" title="Označit jako splněné"></button>` : "");
 const maTermin = (u) => /^\d{4}-\d\d-\d\d$/.test(u.termin ?? "");
 const dalsi = (n) => (n > 0 ? `<li><span class="tl">a další: ${n}</span></li>` : "");
 
 function ukoly() {
-  const s = D.ukoly.filter((u) => !maTermin(u)).sort((a, b) => (a.priorita || "Z").localeCompare(b.priorita || "Z"));
-  $("ukoly").innerHTML = s.slice(0, 5).map((u) => `<li><span>${esc(u.nazev)}</span><span>${esc(u.priorita)}</span></li>`).join("") + dalsi(s.length - 5) || '<li><span class="tl">Žádný úkol bez termínu</span></li>';
+  const s = D.ukoly.filter((u) => !maTermin(u) && !splneno(u.id)).sort((a, b) => (a.priorita || "Z").localeCompare(b.priorita || "Z"));
+  $("ukoly").innerHTML = s.slice(0, 5).map((u) => `<li>${ctverec(u.id, u.nazev)}<span>${esc(u.nazev)}</span><span>${esc(u.priorita)}</span></li>`).join("") + dalsi(s.length - 5) || '<li><span class="tl">Žádný úkol bez termínu</span></li>';
 }
 
 // Hodiny obsazené v pracovní době; překrývající se události se počítají jednou.
@@ -439,15 +454,15 @@ function vytizeni() {
 }
 
 function hlidane() {
-  return [...(D.terminy ?? []), ...D.ukoly.filter(maTermin)].map((x) => ({ ...x, t: datum(x.termin), n: rozdil(datum(x.termin)) })).sort((a, b) => a.t - b.t);
+  return [...(D.terminy ?? []), ...D.ukoly.filter(maTermin)].filter((x) => !splneno(idTermin(x))).map((x) => ({ ...x, t: datum(x.termin), n: rozdil(datum(x.termin)) })).sort((a, b) => a.t - b.t);
 }
 function terminy() {
   const s = hlidane(), brzy = s.filter((x) => x.n <= 7).length;
   $("h-cislo").textContent = s.length;
-  if (s.length > 6) $("h-pod").textContent = `Prvních 6 z ${s.length}. Pruh se plní posledních 30 dní.`;
+  $("h-pod").textContent = s.length > 6 ? `Prvních 6 z ${s.length}. Pruh se plní posledních 30 dní.` : "Pruh se plní posledních 30 dní před termínem";
   $("terminy").innerHTML = s.slice(0, 6).map((x) => {
     const kdy = `${kratce(x.t)}${x.t.getFullYear() !== new Date().getFullYear() ? ` ${x.t.getFullYear()}` : ""}`;
-    return `<div class="ter" data-tip="${esc(`${x.nazev}\n${kdy}`)}"><p><span>${esc(x.nazev)}</span><span class="${x.n <= 7 ? "brzy" : ""}">${x.n < 0 ? `${dnu(-x.n)} po termínu` : zaKolik(x.n)}</span></p><div class="dr"><i style="width:${Math.min(100, Math.max(0, (30 - x.n) / 0.3))}%;${x.n <= 7 ? "background:var(--koral)" : ""}"></i></div></div>`;
+    return `<div class="ter" data-tip="${esc(`${x.nazev}\n${kdy}`)}"><p>${ctverec(idTermin(x), x.nazev)}<span>${esc(x.nazev)}</span><span class="${x.n <= 7 ? "brzy" : ""}">${x.n < 0 ? `${dnu(-x.n)} po termínu` : zaKolik(x.n)}</span></p><div class="dr"><i style="width:${Math.min(100, Math.max(0, (30 - x.n) / 0.3))}%;${x.n <= 7 ? "background:var(--koral)" : ""}"></i></div></div>`;
   }).join("") || '<p class="tl">Žádný termín nehlídám</p>';
   odznak("zvonek", brzy, `Termíny do 7 dnů: ${brzy}`);
 }
@@ -551,7 +566,7 @@ function dobreVedet() {
 
 function pata(chybaPocasi = "") {
   const f = (s) => { const d = new Date(s); return `${kratce(d)} v ${hm(d)}`; };
-  const casti = ["Ukázka se smyšlenými daty."];
+  const casti = ["Ukázka se smyšlenými daty. Odškrtnuté úkoly se po obnovení stránky vrátí."];
   if (D.vytvoreno) casti.push(`Data načtena ${f(D.vytvoreno)}.`);
   if (D.kopie?.nacteno) {
     const stare = Date.now() - new Date(D.kopie.nacteno) > 2 * 864e5;
@@ -568,8 +583,8 @@ function rozpis() {
   let pocet = 0;
   const radky = Array.from({ length: 14 }, (_, i) => {
     const d = plus(start, i), sv = statniSvatek(d), vikend = d.getDay() % 6 === 0;
-    const bloky = veDni(d).filter((u) => /^\[[^\]]+\]/.test(u.nazev)).map((u) => `<p><em>${hm(u.od)}–${hm(u.do)}</em><span>${esc(u.nazev)}</span></p>`);
-    const ter = hlidane().filter((x) => +x.t === +d || (i === 0 && x.t < d)).map((x) => `<p><em class="ter">${x.n < 0 ? "po termínu" : "termín"}</em><span>${esc(x.nazev)}</span></p>`);
+    const bloky = veDni(d).filter((u) => /^\[[^\]]+\]/.test(u.nazev) && !splneno(idBlok(u))).map((u) => `<p><em>${hm(u.od)}–${hm(u.do)}</em>${ctverec(idBlok(u), u.nazev)}<span>${esc(u.nazev)}</span></p>`);
+    const ter = hlidane().filter((x) => +x.t === +d || (i === 0 && x.t < d)).map((x) => `<p><em class="ter">${x.n < 0 ? "po termínu" : "termín"}</em>${ctverec(idTermin(x), x.nazev)}<span>${esc(x.nazev)}</span></p>`);
     pocet += bloky.length + ter.length;
     const obsah = [...ter, ...bloky].join("");
     return `<div class="rd ${obsah ? "" : "volno"}"><b>${ZKR[d.getDay()]} ${kratce(d)}</b><div>${obsah || (sv ? `Volno: ${sv}` : vikend ? "Volno: víkend" : "Bez úkolů")}</div></div>`;
@@ -670,6 +685,25 @@ $("mrizka").addEventListener("click", (e) => {
   vybrany = vybrany === b.dataset.den ? null : b.dataset.den;
   kalendar();
   $("mrizka").querySelector(`[data-den="${b.dataset.den}"]`)?.focus();
+});
+
+let skryt;
+function zprava(text, zpet) {
+  const el = $("zprava"), b = el.querySelector("button");
+  el.querySelector("span").textContent = text;
+  b.hidden = !zpet; b.onclick = zpet ?? null; el.hidden = false;
+  clearTimeout(skryt); skryt = setTimeout(() => (el.hidden = true), zpet ? 10000 : 6000);
+}
+async function odskrtni(id, nazev, zpet) {
+  try {
+    D.hotovo = zpet ? D.hotovo.filter((x) => x !== id) : [...(D.hotovo ?? []), id];
+    vse();
+    zpet ? zprava(`Vráceno: ${nazev}`) : zprava(`Splněno: ${nazev}`, () => odskrtni(id, nazev, true));
+  } catch { vse(); zprava("Nepodařilo se uložit. Zavři dashboard a otevři ho znovu z plochy."); }
+}
+addEventListener("click", (e) => {
+  const b = e.target.closest?.("[data-hotovo]");
+  if (b) { b.disabled = true; odskrtni(b.dataset.hotovo, b.dataset.nazev); }
 });
 
 vse(); pata(); nactiPocasi();
